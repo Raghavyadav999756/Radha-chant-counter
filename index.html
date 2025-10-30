@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💖 Real-Time Radha Chant Counter</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #ffe3ec 0%, #f9b7d1 50%, #ffdde1 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      color: #4a2c2a;
+      position: relative;
+    }
+
+    h1 {
+      color: #b30059;
+      font-size: 2em;
+      margin-bottom: 10px;
+      text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+    }
+
+    p.subtitle {
+      color: #6a3a37;
+      font-size: 1em;
+      margin-bottom: 25px;
+      opacity: 0.8;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 16px;
+      background-color: #ff4da6;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      margin: 10px;
+      box-shadow: 0 0 10px rgba(255, 77, 166, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      box-shadow: 0 0 25px rgba(255, 77, 166, 0.9);
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    #counter {
+      font-size: 32px;
+      margin-top: 20px;
+      color: #b30059;
+      font-weight: bold;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+    }
+
+    #status {
+      margin-top: 10px;
+      color: #4a2c2a;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    #transcript {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #666;
+      max-width: 400px;
+      text-align: center;
+      opacity: 0.8;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 20px;
+      color: #ff4da6;
+      animation: floatUp 2s ease-out forwards;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-120px) scale(1.5); opacity: 0; }
+    }
+
+    .glow {
+      text-shadow: 0 0 20px #fff, 0 0 30px #ff4da6, 0 0 50px #ff1a75;
+      transition: all 0.3s ease;
+    }
+
+    /* 🌸 Footer styling */
+    footer {
+      position: absolute;
+      bottom: 10px;
+      font-size: 14px;
+      color: #7a3a59;
+      background: rgba(255, 240, 245, 0.7);
+      padding: 5px 15px;
+      border-radius: 20px;
+      box-shadow: 0 0 10px rgba(255, 182, 193, 0.5);
+      text-align: center;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <h1>💖 Radha Chant Counter</h1>
+  <p class="subtitle">Speak “Radha” with devotion — your count grows in real time 🕉</p>
+
+  <button id="startBtn">Start Listening</button>
+  <button id="resetBtn">Reset Counter</button>
+
+  <div id="counter">Count: 0</div>
+  <div id="status">Click “Start Listening” and begin chanting “Radha”.</div>
+  <div id="transcript"></div>
+
+  <!-- 🌼 Copyright Footer -->
+  <footer>© 2025 Raghav Yadav — All Rights Reserved</footer>
+
+  <script>
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const counterDiv = document.getElementById('counter');
+    const statusDiv = document.getElementById('status');
+    const transcriptDiv = document.getElementById('transcript');
+
+    let count = 0;
+    let isListening = false;
+    let recognition;
+    let lastHeard = '';
+    let lastChantTime = 0;
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.textContent = '💖 Radha 💖';
+      heart.style.left = Math.random() * window.innerWidth + 'px';
+      heart.style.bottom = '100px';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 2000);
+    }
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => {
+        isListening = true;
+        statusDiv.textContent = '🎙 Listening... chant “Radha” peacefully.';
+        startBtn.textContent = 'Stop Listening';
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+
+        transcript = transcript.toLowerCase().trim();
+        transcriptDiv.textContent = `Heard: "${transcript}"`;
+
+        const now = Date.now();
+        if (transcript.includes('radha') && transcript !== lastHeard && now - lastChantTime > 700) {
+          count++;
+          lastHeard = transcript;
+          lastChantTime = now;
+
+          counterDiv.textContent = `Count: ${count}`;
+          counterDiv.classList.add('glow');
+          createHeart();
+
+          setTimeout(() => counterDiv.classList.remove('glow'), 700);
+
+          if (count >= 108) {
+            recognition.stop();
+            isListening = false;
+            startBtn.disabled = true;
+            startBtn.textContent = 'Completed';
+            statusDiv.textContent = '🌸 108 Radha chants completed 🌸';
+          }
+        }
+      };
+
+      recognition.onerror = (e) => {
+        statusDiv.textContent = `⚠️ Error: ${e.error}`;
+        isListening = false;
+        startBtn.textContent = 'Start Listening';
+      };
+
+      recognition.onend = () => {
+        if (isListening) recognition.start();
+      };
+
+      startBtn.addEventListener('click', () => {
+        if (!isListening) {
+          recognition.start();
+          transcriptDiv.textContent = '';
+        } else {
+          isListening = false;
+          recognition.stop();
+          startBtn.textContent = 'Start Listening';
+          statusDiv.textContent = 'Paused. Click to resume chanting.';
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        count = 0;
+        lastHeard = '';
+        counterDiv.textContent = 'Count: 0';
+        transcriptDiv.textContent = '';
+        startBtn.disabled = false;
+        startBtn.textContent = 'Start Listening';
+        statusDiv.textContent = 'Counter reset. Begin chanting again 🙏';
+        isListening = false;
+        recognition.stop();
+      });
+    } else {
+      statusDiv.textContent = '⚠️ Speech recognition not supported. Use Chrome or Edge.';
+      startBtn.disabled = true;
+      resetBtn.disabled = true;
+    }
+  </script>
+</body>
+</html>
